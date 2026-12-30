@@ -1,0 +1,109 @@
+body {
+    background: #121212;
+    color: white;
+    font-family: Arial, sans-serif;
+    padding: 20px;
+}
+
+h1 {
+    color: cyan;
+    text-align: center;
+}
+
+input, textarea {
+    box-sizing: border-box;
+    width: 100%;
+    padding: 15px;
+    margin: 10px 0;
+    border-radius: 10px;
+    background: #222;
+    color: white;
+    font-size: 16px;
+}
+
+textarea {
+    height: 150px;
+}
+
+button {
+    width: 100%;
+    padding: 15px;
+    background: cyan;
+    border: none;
+    border-radius: 10px;
+    font-size: 18px;
+}
+
+.note-card {
+    background: #222;
+    padding: 15px;
+    margin-top: 15px;
+    border-radius: 10px;
+}
+body.light {
+    background: #ffffff;
+    color: #111111;
+}
+
+body.light h1 {
+    color: #007bff;
+}
+
+body.light input,
+body.light textarea,
+body.light .note-card {
+    background: #eeeeee;
+    color: #111111;
+}
+body {
+    max-width: 600px;
+    margin: auto;
+    transition: 0.3s;
+}
+
+h1 {
+    font-size: 32px;
+    letter-spacing: 2px;
+}
+
+input, textarea {
+    border: 1px solid #555;
+    outline: none;
+}
+
+button {
+    font-weight: bold;
+    margin-top: 10px;
+    cursor: pointer;
+}
+
+.note-card {
+    border: 1px solid #555;
+    border-radius: 15px;
+    padding: 20px;
+}
+
+.note-card p {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.note-card small {
+    color: gray;
+    display: block;
+    margin-bottom: 10px;
+}
+
+#theme {
+    background: #6366f1;
+    color: white;
+}
+
+#save {
+    background: #22c55e;
+    color: white;
+}
+
+#search {
+    border-radius: 25px;
+}
