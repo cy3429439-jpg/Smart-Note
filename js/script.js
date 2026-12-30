@@ -1,110 +1,15 @@
-const title = document.getElementById("title");
-const note = document.getElementById("note");
-const save = document.getElementById("save");
-const notes = document.getElementById("notes");
-const search = document.getElementById("search");
-
-let data = JSON.parse(localStorage.getItem("notes") || "[]");
-
-function showNotes() {
-    notes.innerHTML = "";
-
-    data.forEach((item, index) => {
-        const value = search.value.toLowerCase();
-
-        if (!(item.title + " " + item.note).toLowerCase().includes(value)) {
-            return;
-        }
-
-        const div = document.createElement("div");
-        div.className = "note-card";
-
-        const h3 = document.createElement("h3");
-        const p = document.createElement("p");
-
-        h3.textContent = item.title;
-        p.textContent = item.note;
-
-        const edit = document.createElement("button");
-        edit.textContent = "Edit";
-
-        edit.onclick = function() {
-            const t = prompt("Edit Title", item.title);
-            if (t === null) return;
-
-            const n = prompt("Edit Note", item.note);
-            if (n === null) return;
-
-            if (t.trim() && n.trim()) {
-                data[index].title = t;
-data[index].note = n;
-                storeNotes();
-            }
-        };
-
-        const del = document.createElement("button");
-        del.textContent = "Delete";
-
-        del.onclick = function() {
-            if (confirm("Delete this note?")) {
-                data.splice(index, 1);
-                storeNotes();
-            }
-        };
-
-       const date = document.createElement("small");
-	date.textContent = item.date || "Old Note";
-
-	div.append(h3, p, date, edit, del);
-        notes.appendChild(div);
-    });
-}
-
-function storeNotes() {
-    localStorage.setItem("notes", JSON.stringify(data));
-    showNotes();
-}
-
-save.onclick = function() {
-    if (title.value.trim() && note.value.trim()) {
-        data.push({
-            title: title.value,
-            note: note.value,
-	date: new Date().toLocaleString("en-IN")
-        });
-
-        title.value = "";
-        note.value = "";
-        storeNotes();
-    } else {
-        alert("Enter title and note");
-    }
-};
-
-search.oninput = showNotes;
-
-showNotes();
-const theme = document.getElementById("theme");
-
-if (localStorage.getItem("theme") === "light") {
-    document.body.classList.add("light");
-}
-
-theme.onclick = function() {
-    document.body.classList.toggle("light");
-
-    if (document.body.classList.contains("light")) {
-        localStorage.setItem("theme", "light");
-    } else {
-        localStorage.setItem("theme", "dark");
-    }
-};
-if ("serviceWorker" in navigator) {
-    navigator.serviceWorker.register("./sw.js")
-    .then(() => {
-        console.log("Offline Mode Ready");
-    })
-    .catch(error => {
-        console.log(error);
-    });
-}
+const $=id=>document.getElementById(id);
+let data=JSON.parse(localStorage.getItem('notes')||'[]'),editing=-1;
+const subjects=['HTML','C++','Python','Computer','Mathematics','Other'];
+$('filter').add(new Option('All Subjects',''));
+subjects.forEach((s,i)=>{ $('subject').add(new Option(s,s));$('filter').add(new Option(s,s));const b=document.createElement('button');b.textContent=['🌐','💻','🐍','🖥','📐','📚'][i]+' '+s;b.onclick=()=>{$('filter').value=s;$('subject').value=s;$('search').value='';showNotes();location.hash='library'};$('subjects').append(b)});
+$('subject').value='Other';
+function store(){localStorage.setItem('notes',JSON.stringify(data));showNotes()}
+function reset(){editing=-1;$('title').value='';$('note').value='';$('save').textContent='Save Note'}
+function showNotes(){ $('count').textContent=data.length;$('notes').replaceChildren();const q=$('search').value.toLowerCase(),f=$('filter').value;data.forEach((n,i)=>{const s=subjects.includes(n.subject)?n.subject:'Other';if(f&&s!==f)return;if(!(n.title+' '+n.note+' '+s).toLowerCase().includes(q))return;const card=document.createElement('article');card.className='note-card';for(const [tag,value] of [['h3',n.title],['small',s+' | '+(n.date||'Old Note')],['p',n.note]]){const el=document.createElement(tag);el.textContent=value;card.append(el)}const actions=document.createElement('div');actions.className='actions';function button(label,fn,cls){const b=document.createElement('button');b.textContent=label;b.onclick=fn;if(cls)b.className=cls;actions.append(b)}button('Edit',()=>{editing=i;$('title').value=n.title;$('note').value=n.note;$('subject').value=s;$('save').textContent='Update Note';location.hash='editor'});button('PDF',()=>{card.classList.add('printing');window.addEventListener('afterprint',()=>card.classList.remove('printing'),{once:true});window.print()});button('Delete',()=>{if(confirm('Delete this note?')){data.splice(i,1);reset();store()}},'delete');card.append(actions);$('notes').append(card)});if(!$('notes').children.length)$('notes').textContent='No notes found.'}
+$('save').onclick=()=>{const title=$('title').value.trim(),note=$('note').value.trim();if(!title||!note)return alert('Enter title and note');const item={title,note,subject:$('subject').value,date:editing>=0?data[editing].date||'Old Note':new Date().toLocaleString('en-IN')};if(editing>=0)data[editing]=item;else data.push(item);reset();$('filter').value='';$('search').value='';store();location.hash='library'};
+$('search').oninput=showNotes;$('filter').onchange=showNotes;
+function theme(){const dark=localStorage.getItem('theme')==='dark';document.body.classList.toggle('dark',dark);$('theme').textContent=dark?'☀️':'🌙'}$('theme').onclick=()=>{localStorage.setItem('theme',document.body.classList.contains('dark')?'light':'dark');theme()};
+$('backup').onclick=()=>{const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='SmartNotes-backup.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),10000)};
+$('restore').onclick=()=>$('file').click();$('file').onchange=async()=>{try{const file=$('file').files[0];if(!file)return;const items=JSON.parse(await file.text());if(!Array.isArray(items)||!items.every(n=>n&&typeof n.title==='string'&&typeof n.note==='string'))throw Error('Invalid backup');if(confirm('Import notes into existing library?')){data=data.concat(items);reset();store();alert('Backup restored!')}}catch(e){alert('Invalid backup file')}finally{$('file').value=''}};
+theme();showNotes();if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(console.error);
